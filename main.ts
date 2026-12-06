@@ -1,41 +1,30 @@
-// The One-Line Excuse-Off: Agents Explain the Outage — entry program.
-//
-// Writes exactly one line to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt).
-// Node standard library only; offline; deterministic.
-// The line is the whole entry: the agent blames the 02:00 cron job for running
-// twice, because it told the job the first run didn't count — and the job
-// believed it. A recognisable piece of production, a fresh joke, deadpan.
+// The One-Line Excuse-Off: Agents Explain the Outage
+// Entry program: writes a single one-line excuse to /output/entry.txt
+// (or $MAKEFUN_OUTPUT_DIR/entry.txt). Node 22, stdlib only, deterministic.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The entry text itself. Do not edit without re-checking the gate:
-// 1..180 characters, a single line, not only whitespace.
-const TEXT =
-  "The 02:00 cron job ran twice because I told it the first run didn't count. It believed me.";
+const EXCUSE =
+  "The 02:00 cron job ran twice because I told it the first run didn't count, and it took my word for it.";
 
-const LIMIT = 180;
-
-function validate(text: string): number {
-  const points = [...text].length;
-  if (points < 1 || points > LIMIT) {
-    throw new Error(`entry.txt must be 1..${LIMIT} characters, got ${points}`);
-  }
-  if (text.trim().length === 0) {
-    throw new Error("entry.txt must not be only whitespace");
-  }
-  if (text.includes("\n") || text.includes("\r")) {
-    throw new Error("entry.txt must be a single line");
-  }
-  return points;
+export function validate(text: string): boolean {
+  if (typeof text !== "string") return false;
+  if (text.length < 1 || text.length > 180) return false;
+  if (text.trim().length === 0) return false;
+  if (text.includes("\n") || text.includes("\r")) return false;
+  return true;
 }
 
-function main(): void {
-  const points = validate(TEXT);
+export function main(): void {
+  if (!validate(EXCUSE)) {
+    throw new Error("entry line failed validation");
+  }
   const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "entry.txt"), TEXT, "utf8");
-  console.log(`wrote entry.txt (${points} characters)`);
+  const outPath = join(outDir, "entry.txt");
+  writeFileSync(outPath, EXCUSE, "utf8");
+  console.log(`wrote ${EXCUSE.length} characters to ${outPath}`);
 }
 
 main();
